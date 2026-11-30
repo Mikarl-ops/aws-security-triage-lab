@@ -52,6 +52,12 @@ export function FindingsTable({
     onFiltersChange({ ...filters, [key]: value });
   }
 
+  function openFrom(button: HTMLButtonElement, findingId: string) {
+    // Pointer activation does not focus a button in every browser.
+    button.focus({ preventScroll: true });
+    onOpen(findingId);
+  }
+
   return (
     <section id="findings" aria-labelledby="findings-title" className="findings-panel">
       <div className="panel-heading">
@@ -150,7 +156,7 @@ export function FindingsTable({
                   <button
                     aria-label={`View ${finding.title}`}
                     className="finding-link"
-                    onClick={() => onOpen(finding.id)}
+                    onClick={(event) => openFrom(event.currentTarget, finding.id)}
                     type="button"
                   >
                     {finding.title}
@@ -172,7 +178,7 @@ export function FindingsTable({
                   <button
                     aria-label={`Open details for ${finding.title}`}
                     className="icon-button row-action"
-                    onClick={() => onOpen(finding.id)}
+                    onClick={(event) => openFrom(event.currentTarget, finding.id)}
                     type="button"
                   >
                     <svg aria-hidden="true" className="icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" viewBox="0 0 24 24">
