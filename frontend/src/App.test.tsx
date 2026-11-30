@@ -242,6 +242,28 @@ beforeEach(() => {
 });
 
 describe("API-connected findings workbench", () => {
+  it("keeps keyboard navigation in the investigation and returns focus to the invoking button", async () => {
+    render(<App />);
+    const opener = await screen.findByRole("button", { name: `Open details for ${serverFindings[0].title}` });
+    fireEvent.click(opener);
+    await screen.findByRole("textbox", { name: "Add an investigation note" });
+    const dialog = screen.getByRole("dialog", { name: "Investigation" });
+    const closeButton = within(dialog).getByRole("button", { name: "Close finding details" });
+    expect(closeButton).toHaveFocus();
+    const first = within(dialog).getByRole("button", { name: "Refresh finding" });
+    const last = within(dialog).getByRole("textbox", { name: "Add an investigation note" });
+    first.focus();
+    fireEvent.keyDown(first, { key: "Tab", shiftKey: true });
+    expect(last).toHaveFocus();
+    fireEvent.keyDown(last, { key: "Tab" });
+    expect(first).toHaveFocus();
+    fireEvent.click(within(dialog).getByRole("heading", { name: "Investigation" }));
+    expect(dialog).toBeInTheDocument();
+    fireEvent.click(dialog);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+  });
+
   it("offers later-page and older sources from page one and preserves the inventory across filters", async () => {
     serverFindings = Array.from({ length: 30 }, (_, index) => ({
       ...demoFindings[0], id: `synthetic-source-${index}`, title: `Synthetic source queue ${index}`,
@@ -384,6 +406,8 @@ describe("API-connected findings workbench", () => {
     expect(mockedApi.changeStatus).toHaveBeenCalledWith(finding.id, "resolved", refreshed.version, reason);
     expect(screen.getByRole("textbox", { name: "Add an investigation note" })).toHaveValue(note);
     await waitFor(() => expect(screen.getByRole("region", { name: "Findings table" })).toHaveAttribute("aria-busy", "false"));
+    fireEvent.click(screen.getByRole("button", { name: "Close finding details" }));
+    expect(screen.getByRole("region", { name: "Findings table" })).toHaveFocus();
   });
 
   it("keeps newer text and blocks saves during a delayed refresh", async () => {
@@ -396,9 +420,11 @@ describe("API-connected findings workbench", () => {
     let finishReload: (value: Finding) => void = () => {};
     mockedApi.getFinding.mockImplementationOnce(() => new Promise((resolve) => { finishReload = resolve; }));
     const refresh = screen.getByRole("button", { name: "Refresh finding" });
+    refresh.focus();
     fireEvent.click(refresh);
     await waitFor(() => expect(mockedApi.getFinding).toHaveBeenCalledTimes(2));
     expect(refresh).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Close finding details" })).toHaveFocus();
     expect(screen.getByText("Refreshing…")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save status" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Add note" })).toBeDisabled();
@@ -477,7 +503,7 @@ describe("API-connected findings workbench", () => {
     }));
     fireEvent.click(screen.getByRole("button", { name: "Refresh finding" }));
     await waitFor(() => expect(mockedApi.getFinding).toHaveBeenCalledTimes(2));
-    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
     fireEvent.click(screen.getByRole("button", { name: `View ${next.title}` }));
     await screen.findByRole("heading", { name: next.title });
     const field = screen.getByRole("textbox", { name: "Add an investigation note" });
@@ -760,7 +786,7 @@ describe("API-connected findings workbench", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add note" }));
     await screen.findByText("Synthetic note service failure.");
     if (change === "reopen") {
-      fireEvent.keyDown(window, { key: "Escape" });
+      fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
       fireEvent.click(screen.getByRole("button", { name: `View ${finding.title}` }));
       field = await screen.findByRole("textbox", { name: "Add an investigation note" });
     }
@@ -902,8 +928,8 @@ describe("API-connected findings workbench", () => {
       target: { value: "Synthetic submitted note from the first review." },
     });
     fireEvent.click(screen.getByRole("button", { name: action === "status" ? "Save status" : "Add note" }));
-    if (action === "status") fireEvent.keyDown(window, { key: "Escape" });
-    else fireEvent.click(screen.getAllByRole("button", { name: "Close finding details" })[1]);
+    if (action === "status") fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+    else fireEvent.click(screen.getByRole("button", { name: "Close finding details" }));
     fireEvent.click(screen.getByRole("button", { name: `View ${next.title}` }));
     await screen.findByRole("heading", { name: next.title });
     const newDraft = "Synthetic draft belonging to the next review.";

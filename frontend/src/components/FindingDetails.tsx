@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { Finding, FindingStatus } from "../types";
 import { allowedTransitions, formatDate, severityLabels, statusLabels } from "../presentation";
 import { ProviderContext } from "./ProviderContext";
@@ -35,9 +35,46 @@ export function FindingDetails({
   const [statusDraft, setStatusDraft] = useState<FindingStatus | "">("");
   const [resolutionReason, setResolutionReason] = useState("");
   const [noteBody, setNoteBody] = useState("");
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const choices = finding ? allowedTransitions[finding.status] : [];
   const nextStatus = statusDraft && choices.includes(statusDraft) ? statusDraft : choices[0] ?? "";
   const needsResolutionReason = nextStatus === "resolved" || nextStatus === "dismissed";
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current!;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const queue = opener?.closest<HTMLElement>(".table-scroll");
+    dialog.showModal();
+    closeButtonRef.current?.focus();
+    return () => {
+      dialog.close();
+      // A refreshed queue can remove the row that opened this investigation.
+      const target = opener?.isConnected ? opener : queue;
+      if (target?.isConnected) target.focus({ preventScroll: true });
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const active = document.activeElement;
+    if (!dialogRef.current?.contains(active) || active?.matches(":disabled")) {
+      closeButtonRef.current?.focus();
+    }
+  }, [loading, busy, error]);
+
+  function wrapTab(event: KeyboardEvent<HTMLDialogElement>) {
+    if (event.key !== "Tab" || event.ctrlKey || event.altKey || event.metaKey) return;
+    const controls = event.currentTarget.querySelectorAll<HTMLElement>(
+      "button:enabled, input:enabled, select:enabled, textarea:enabled, a[href]",
+    );
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    const boundary = event.shiftKey ? first : last;
+    if (boundary && document.activeElement === boundary) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  }
 
   async function submitStatus(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -59,9 +96,15 @@ export function FindingDetails({
   }
 
   return (
-    <div className="drawer-layer">
-      <button aria-label="Close finding details" className="drawer-backdrop" onClick={onClose} type="button" />
-      <aside aria-labelledby="detail-title" aria-modal="true" className="detail-drawer" role="dialog">
+    <dialog
+      aria-labelledby="detail-title"
+      className="drawer-layer"
+      ref={dialogRef}
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      onKeyDown={wrapTab}
+    >
+      <div className="detail-drawer">
         <div className="drawer-header">
           <div>
             <p className="eyebrow">Finding details</p>
@@ -71,7 +114,7 @@ export function FindingDetails({
             <button aria-label="Refresh finding" aria-busy={loading} className="secondary-button" disabled={busy || loading} onClick={onRetry} type="button">
               {loading ? "Refreshing…" : "Refresh finding"}
             </button>
-            <button aria-label="Close finding details" className="icon-button" onClick={onClose} type="button">
+            <button aria-label="Close finding details" className="icon-button" onClick={onClose} ref={closeButtonRef} type="button">
               <svg aria-hidden="true" className="icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" viewBox="0 0 24 24">
                 <path d="m6 6 12 12M18 6 6 18" />
               </svg>
@@ -223,7 +266,7 @@ export function FindingDetails({
             </>
           )}
         </div>
-      </aside>
-    </div>
+      </div>
+    </dialog>
   );
 }

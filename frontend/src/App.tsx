@@ -267,15 +267,6 @@ export function App() {
     };
   }, [authState, closeFinding, detailReload, selectedId]);
 
-  useEffect(() => {
-    if (!selectedId) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeFinding();
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [closeFinding, selectedId]);
-
   function prepareAnalyticsRefresh() {
     setAnalyticsLoading(true);
     setAnalyticsError(null);
@@ -555,7 +546,7 @@ export function App() {
           </div>
         </header>
 
-        <div className="page-content" id="findings">
+        <div className="page-content">
           <div className="page-heading">
             <div className="hero-copy">
               <p className="eyebrow">AWS SECURITY TRIAGE LAB</p>

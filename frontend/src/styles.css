@@ -803,15 +803,21 @@ tbody tr:hover, tbody tr:focus-within { background: var(--raised); }
 .empty-table p { margin: 0; font-size: 0.82rem; }
 .loading-table, .loading-details { font-size: 0.85rem; }
 
-.drawer-layer { position: fixed; z-index: 4; inset: 0; }
-
-.drawer-backdrop {
-  position: absolute;
+.drawer-layer {
+  position: fixed;
   inset: 0;
   width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
   border: 0;
-  background: rgb(4 8 15 / 70%);
+  color: inherit;
+  background: transparent;
 }
+
+.drawer-layer::backdrop { background: rgb(4 8 15 / 70%); }
 
 .detail-drawer {
   position: absolute;
@@ -1082,8 +1088,8 @@ tbody tr:hover, tbody tr:focus-within { background: var(--raised); }
   .filter-caption, .table-context { display: none; }
   .filter-bar { gap: 6px; }
   .location-filter, .source-filter { flex-basis: 100%; }
-  .filter-select { flex: 1 1 82px; }
-  .filter-select select { width: 100%; padding: 6px 4px; font-size: 0.72rem; }
+  .filter-select { flex: 1 1 9rem; }
+  .filter-select select { width: 100%; padding: 6px 4px; font-size: 0.72rem; text-overflow: ellipsis; }
   .clear-filters { min-height: 30px; }
   table { min-width: 580px; }
   th, td { padding-inline: 8px; }

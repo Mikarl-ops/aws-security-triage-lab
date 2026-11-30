@@ -166,6 +166,7 @@ Before the first AWS read, record explicit approval for the account and Region, 
 - [x] Analysts can select sources absent from the current queue page and recover source choices independently of the review.
 - [x] A viewer can read findings but receives a server-side denial when attempting to modify them.
 - [x] Public examples and CI use synthetic data only.
+- [x] Complete the [synthetic browser walkthrough](testing.md#browser-walkthrough-on-november-30-2026) for desktop and phone layouts, keyboard navigation, analyst writes, conflict recovery, and viewer reads.
 - Live verification remains marked pending until an approved read actually occurs.
 
 These checked items are covered by the synthetic [application regression suites](testing.md). They do not represent live AWS verification.
