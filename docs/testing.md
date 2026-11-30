@@ -77,6 +77,17 @@ Frontend retry cases simulate a note committing before its response is lost, rel
 
 The confirmed fixture command's PostgreSQL test imports the committed baseline, repeats it, applies `--scenario provider-update`, and replays the stale baseline. Other command tests reject arbitrary scenario names and database connection query overrides before connecting.
 
+## Browser walkthrough on November 30, 2026
+
+Chrome 158 on Windows ran the production React build against Flask and a disposable, migrated SQLite database. The walkthrough used separate synthetic analyst and viewer accounts. The desktop viewport was 1440 × 900 and the emulated phone viewport was 390 × 844.
+
+- From queue page 2, the analyst selected a source with one older finding. The queue returned to page 1 with that finding and the Region panel showed its empty 30-day window. Selecting a recent Region count then produced 25 matching findings.
+- The Findings navigation link scrolled to the queue. Opening an investigation focused its Close button. Tab and Shift+Tab stayed inside the drawer, and closing by Escape or the backdrop returned focus to the opening row button.
+- With a note draft open, the analyst refreshed the S3 finding. Importing the synthetic provider-update fixture changed its provider status to Archived. The next status save received HTTP 409, and the refreshed drawer showed the new provider history and retained the draft. An explicit retry saved the analyst status. The note and analyst activity were present after reloading the page.
+- At phone width, both status filter labels fit. The findings table scrolled horizontally within its container and the drawer fit the viewport. A viewer could reopen the saved note and see the read-only review. Both accounts signed out successfully.
+
+The browser database and accounts were temporary. The PostgreSQL suite runs separately in CI.
+
 ## GitHub checks
 
 [Backend checks](../.github/workflows/backend-checks.yml) runs for pull requests and pushes to `main`. Its two jobs run the suite on SQLite and a disposable PostgreSQL 18.6 service. The SQLite job also runs Ruff. Both jobs install the committed Python dependency lock and use actions pinned to exact commits from the official [checkout](https://github.com/actions/checkout/releases/tag/v7.0.1) and [setup-python](https://github.com/actions/setup-python/releases/tag/v7.1.0) releases.
