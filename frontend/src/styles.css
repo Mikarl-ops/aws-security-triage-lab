@@ -1082,8 +1082,8 @@ tbody tr:hover, tbody tr:focus-within { background: var(--raised); }
   .filter-caption, .table-context { display: none; }
   .filter-bar { gap: 6px; }
   .location-filter, .source-filter { flex-basis: 100%; }
-  .filter-select { flex: 1 1 82px; }
-  .filter-select select { width: 100%; padding: 6px 4px; font-size: 0.72rem; }
+  .filter-select { flex: 1 1 9rem; }
+  .filter-select select { width: 100%; padding: 6px 4px; font-size: 0.72rem; text-overflow: ellipsis; }
   .clear-filters { min-height: 30px; }
   table { min-width: 580px; }
   th, td { padding-inline: 8px; }
