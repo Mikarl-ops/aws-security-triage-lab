@@ -53,7 +53,7 @@ export function FindingsTable({
   }
 
   return (
-    <section aria-labelledby="findings-title" className="findings-panel">
+    <section id="findings" aria-labelledby="findings-title" className="findings-panel">
       <div className="panel-heading">
         <div>
           <div className="panel-title-row">

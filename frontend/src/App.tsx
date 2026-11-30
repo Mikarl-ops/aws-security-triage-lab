@@ -555,7 +555,7 @@ export function App() {
           </div>
         </header>
 
-        <div className="page-content" id="findings">
+        <div className="page-content">
           <div className="page-heading">
             <div className="hero-copy">
               <p className="eyebrow">AWS SECURITY TRIAGE LAB</p>
